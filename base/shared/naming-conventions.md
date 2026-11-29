@@ -38,6 +38,11 @@ without guessing.
   not `author_id` and `reviewer_id`.
 - An entity's own primary key column is plain `id`; every reference to it
   from elsewhere uses the full `<entity>_id` form.
+- The `_id` suffix is reserved for entities the service itself defines. An
+  identifier for anything it doesn't — a tenant owned by another system,
+  an external provider's record — uses `_key` (`tenant_key`), with the
+  same full-name and role-prefix rules. See
+  [`../backend/api-design.md`](../backend/api-design.md#_id-means-a-resource-of-this-service).
 
 ## Read vs. state-changing names
 

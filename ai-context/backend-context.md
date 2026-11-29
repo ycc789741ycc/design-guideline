@@ -77,7 +77,16 @@ Read `shared-context.md` first — applies here too.
   circular dependencies between components. Enforce with an import rule in
   `make lint` (import-linter, `no-restricted-imports`).
 - **API design**: resources are plural nouns (`/orders`); non-CRUD actions
-  are verb sub-paths (`/orders/{id}/cancel`). Version via URL path or
+  are verb sub-paths (`/orders/{id}/cancel`). Every resource segment in a
+  path is an entity the service defines in its domain, under that
+  entity's own name (`GET /v1/chats/{chat_id}` because there is a `Chat`
+  entity) — no URL-only nouns, no renamed entities, no storage or
+  integration details; a missing noun means the domain lacks the concept
+  or the endpoint belongs elsewhere. Nesting follows domain ownership. A
+  field or parameter ending in `_id` (`Id`) identifies a resource this
+  service defines; a reference to anything else (a tenant owned elsewhere,
+  an external system's identifier) uses `_key` (`tenant_key`), never
+  `_id`. Version via URL path or
   header, consistently. Consistent response envelope and pagination
   params across all endpoints. See any org override for protocol
   differences (e.g. gRPC instead of REST).
