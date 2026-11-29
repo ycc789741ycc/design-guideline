@@ -8,7 +8,9 @@
   → `skill_assessment_id` / `skillAssessmentId` / `SkillAssessmentId` —
   never `assessment_id`. A role may prefix it (`author_profile_id`) but
   never replaces the entity name; an entity's own primary key is plain
-  `id`. A function's name says whether it changes state: read-only
+  `id`. `_id` is reserved for entities the service defines; an
+  identifier for anything else (a tenant owned elsewhere, an external
+  record) uses `_key` (`tenant_key`). A function's name says whether it changes state: read-only
   names (`get…`, `parse…`, `is…`/`has…`/`can…`) have no side effects at
   all; anything that writes, mutates in memory, sends, or emits uses a verb
   that says so (`create…`, `update…`, `delete…`, `execute…`, `send…`) —
