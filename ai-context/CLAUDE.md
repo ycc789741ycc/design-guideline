@@ -19,6 +19,12 @@ already reflect that overrides' resolved rules (base + overrides).
 Do not re-derive rules from `base/` alone if an override exists — the
 `ai-context/` files are the authoritative, already-merged version.
 
+These rules are the **default**. If a subdirectory of the project defines
+its own guideline (a `CLAUDE.md`, `AGENTS.md`, or guideline doc), it
+overrides the default for files under that directory: the nearest
+definition wins, and any rule it does not redefine still applies from its
+parents and from this file.
+
 ## Non-negotiables (apply regardless of role)
 
 - Never commit secrets, credentials, or API keys.
