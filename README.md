@@ -49,6 +49,27 @@ overrides/teams to override the defaults without forking the whole thing.
    override layer — revisit at that point instead of continuing to pile on
    overrides.
 
+## Subdirectory guidelines in a project
+
+This guideline (base, plus an org's overrides) is the **default** for any
+project that adopts it. A project may define its own guideline in a
+subdirectory — e.g. a `CLAUDE.md`/`AGENTS.md` or a guideline doc in
+`services/billing/` — and those rules take precedence over the default for
+everything under that directory.
+
+1. **Nearest definition wins.** For a given file, the closest guideline in
+   its directory ancestry applies first, then its parents, then this default.
+   A rule defined deeper overrides the same rule defined higher up.
+2. **Override only what you redefine.** A subdirectory guideline replaces
+   only the rules it states; every rule it says nothing about still comes
+   from its parents and, ultimately, this default.
+3. **Scope stops at the subtree.** A subdirectory's rules never apply to its
+   siblings or parents.
+4. **Make the deviation visible.** A subdirectory rule that contradicts the
+   default should say which default rule it replaces, and a costly or
+   non-obvious deviation gets an ADR (see
+   [`base/shared/decision-records.md`](base/shared/decision-records.md)).
+
 ## How to use this repo
 
 - **Contributing to defaults** → edit files under `base/`. Changes here affect

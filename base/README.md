@@ -3,7 +3,10 @@
 This is the default, overrides-agnostic design guideline. Every
 overrides inherits everything here unless it explicitly overrides a file
 via `overrides/<org-name>/manifest.yaml` (see the top-level
-[README](../README.md) for the precedence rules).
+[README](../README.md) for the precedence rules). Inside a project, a
+subdirectory may also define its own guideline, which overrides these
+defaults for that subtree — see
+[Subdirectory guidelines in a project](../README.md#subdirectory-guidelines-in-a-project).
 
 ## Contents
 
