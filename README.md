@@ -1,91 +1,67 @@
 # Design Guideline
 
-A single source of truth for how we design and build software — architecture,
-code conventions, and operational practices — with a built-in mechanism for
-overrides/teams to override the defaults without forking the whole thing.
+The default for how software is designed, built, reviewed and run: architecture, code
+conventions, and operational practice.
 
-## Structure
+It is written for two readers: engineers, and the code agents (Claude Code and others) that work
+in the projects that adopt it. Agents enter through [AGENTS.md](AGENTS.md) (also loaded by
+[CLAUDE.md](CLAUDE.md)), which maps each task to the few documents it needs.
 
+## How to read a guideline
+
+Every document has the same shape:
+
+| Section | Meaning |
+|---|---|
+| Scope line | `> **Applies to:** …`: which kinds of repository the document applies to |
+| Rules | **MUST** / **MUST NOT**: no exceptions unless the document names one. **SHOULD**: the default; deviate only with a written reason in the PR. **MAY**: allowed, not required. |
+| Examples | ✅ / ❌ where they help; longer worked examples live in the topic's `examples/` folder |
+| How it's checked | The make target, lint, test tier or review step that enforces the rule |
+| Exceptions | How a repository records a deviation |
+| Related | Links to neighbouring documents |
+
+When a case isn't covered, ask; don't guess.
+
+## Contents
+
+| Topic | Documents |
+|---|---|
+| Terms | [glossary.md](glossary.md) |
+| API contract | [api/rest-style.md](api/rest-style.md), [api/payload.md](api/payload.md), [api/versioning.md](api/versioning.md), [api/inter-service.md](api/inter-service.md) |
+| Coding | [coding/principles.md](coding/principles.md), [coding/naming.md](coding/naming.md), [coding/error-handling.md](coding/error-handling.md), [coding/configuration.md](coding/configuration.md), [coding/configuration-delivery.md](coding/configuration-delivery.md), [coding/logging-and-observability.md](coding/logging-and-observability.md), [coding/dependencies.md](coding/dependencies.md) |
+| Folder structure | [structure/backend-service.md](structure/backend-service.md), [structure/layers.md](structure/layers.md), [structure/frontend.md](structure/frontend.md), [structure/examples/](structure/examples/) |
+| Data | [data/repositories.md](data/repositories.md), [data/schema-and-caching.md](data/schema-and-caching.md) |
+| Command contract | [command/targets.md](command/targets.md), [command/containers.md](command/containers.md), [command/modes.md](command/modes.md), [command/migrations.md](command/migrations.md), [command/examples/](command/examples/) |
+| Testing | [testing/strategy.md](testing/strategy.md) |
+| UI | [ui/state-management.md](ui/state-management.md), [ui/accessibility.md](ui/accessibility.md), [ui/interaction-patterns.md](ui/interaction-patterns.md), [ui/examples/](ui/examples/) |
+| Operations | [operations/deployment.md](operations/deployment.md), [operations/infrastructure-as-code.md](operations/infrastructure-as-code.md), [operations/monitoring-and-alerting.md](operations/monitoring-and-alerting.md), [operations/incident-response.md](operations/incident-response.md), [operations/capacity-and-scaling.md](operations/capacity-and-scaling.md) |
+| Workflow | [workflow/branching.md](workflow/branching.md), [workflow/worktrees.md](workflow/worktrees.md), [workflow/epic-branches.md](workflow/epic-branches.md), [workflow/hotfixes.md](workflow/hotfixes.md) |
+| Documentation | [documentation/adr.md](documentation/adr.md), [documentation/subdirectory-guidelines.md](documentation/subdirectory-guidelines.md) |
+| Security | [security/baseline.md](security/baseline.md) |
+| Decisions about this guideline | [docs/decisions/](docs/decisions/) |
+
+## Set up
+
+Point your agent at [AGENTS.md](AGENTS.md) with a plain path, not an `@`-import, so it is read only
+when you work on code. In `~/.claude/CLAUDE.md`, for example:
+
+```text
+Before writing or reviewing code, read <path-to>/design-guideline/AGENTS.md, then only the
+documents its table names for the task at hand.
 ```
-/design-guideline
-├── base/                 # Default, org-agnostic guideline
-│   ├── shared/           # Cross-cutting rules (naming, errors, security, testing...)
-│   ├── backend/          # Backend-specific guidance
-│   ├── frontend/         # Frontend-specific guidance
-│   └── infra-ops/        # SRE / DevOps guidance
-│
-├── overrides/            # Org-specific overrides on top of base/
-│   ├── <org-name>/
-│   │   ├── manifest.yaml # Declares what this org overrides and how
-│   │   └── ...           # Mirrors base/ structure, only for overridden files
-│   └── _template/        # Scaffold for onboarding a new org
-│
-└── ai-context/           # Condensed, AI-tool-optimized context files
-    ├── CLAUDE.md          # Root pointer for AI coding tools (also usable as AGENTS.md)
-    └── ...
-```
 
-## Resolution / precedence model
+## How projects use this guideline
 
-1. **Default resolution**: for any given file path (e.g. `shared/security-baseline.md`),
-   if the active overrides has a file at that same relative path under
-   `overrides/<org>/`, it takes precedence. Otherwise, fall back to `base/`.
-2. **`replace` mode**: the org file fully supersedes the base file at that path.
-   The base file is ignored entirely once an org's manifest declares `replace`.
-3. **`extend` mode**: the org file is read *in addition to* the base file — the
-   base rules still apply, the org file adds or amends specific rules on top.
-   Org `extend` files should clearly reference which base section they're adding to.
-4. **No silent overrides.** Every override, in either mode, must be declared in
-   that org's `manifest.yaml`. A file existing on disk under an org folder with
-   no manifest entry should be treated as an error / caught in review — this
-   keeps every deviation from the default auditable at a glance.
-5. **`shared/` overrides are load-bearing decisions.** Prefer overriding
-   `backend/`, `frontend/`, or `infra-ops/` before touching `shared/`, since
-   shared rules exist specifically to keep behavior consistent across roles.
-   An org manifest that overrides a `shared/` file should include a `notes`
-   field explaining why.
-6. **If an org overrides more than ~30% of base files**, that's a signal the
-   org has diverged enough to deserve its own base guideline rather than an
-   override layer — revisit at that point instead of continuing to pile on
-   overrides.
+- It is the **default**. A project's own guideline, and below that a subdirectory's, overrides it
+  for its subtree; nearest wins, and only the rules it redefines are replaced
+  ([documentation/subdirectory-guidelines.md](documentation/subdirectory-guidelines.md)).
+- A costly or non-obvious deviation is recorded as an ADR in the project
+  ([documentation/adr.md](documentation/adr.md)).
 
-## Subdirectory guidelines in a project
+## Changing the guideline
 
-This guideline (base, plus an org's overrides) is the **default** for any
-project that adopts it. A project may define its own guideline in a
-subdirectory — e.g. a `CLAUDE.md`/`AGENTS.md` or a guideline doc in
-`services/billing/` — and those rules take precedence over the default for
-everything under that directory.
-
-1. **Nearest definition wins.** For a given file, the closest guideline in
-   its directory ancestry applies first, then its parents, then this default.
-   A rule defined deeper overrides the same rule defined higher up.
-2. **Override only what you redefine.** A subdirectory guideline replaces
-   only the rules it states; every rule it says nothing about still comes
-   from its parents and, ultimately, this default.
-3. **Scope stops at the subtree.** A subdirectory's rules never apply to its
-   siblings or parents.
-4. **Make the deviation visible.** A subdirectory rule that contradicts the
-   default should say which default rule it replaces, and a costly or
-   non-obvious deviation gets an ADR (see
-   [`base/shared/decision-records.md`](base/shared/decision-records.md)).
-
-## How to use this repo
-
-- **Contributing to defaults** → edit files under `base/`. Changes here affect
-  every overrides that hasn't explicitly overridden that file.
-- **Onboarding a new overrides** → copy `overrides/_template/` to
-  `overrides/<org-name>/`, fill in `manifest.yaml`, and add only the files
-  you actually need to override.
-- **Generating AI context** → `ai-context/` files should be regenerated
-  whenever `base/` or an org's overrides change, so AI coding tools always see
-  the resolved (base + override) rules rather than stale base-only rules.
-  See `ai-context/README.md` for the generation approach.
-
-## Directory-level docs
-
-- [`base/README.md`](base/README.md) — details on the default guideline
-- [`overrides/README.md`](overrides/README.md) — how the override
-  mechanism works in more depth, with a walkthrough example
-- [`ai-context/README.md`](ai-context/README.md) — how AI-facing context files
-  are generated and kept in sync
+1. Branch and open a PR, as for any change ([workflow/](workflow/)).
+2. Edit the one document that owns the rule; link to it from elsewhere instead of copying it.
+3. A decision that binds more than one repository keeps its reasoning in
+   [docs/decisions/](docs/decisions/), added in the same PR; the settled rule lives in the topic
+   document.
