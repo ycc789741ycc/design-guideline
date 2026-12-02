@@ -1,9 +1,9 @@
 # Decision Records
 
 Architecture decision records for decisions that bind more than one repo.
-Each one's settled rule lives under `base/`; the record keeps the
+Each one's settled rule lives in its topic document; the record keeps the
 reasoning. Format and lifecycle:
-[`base/shared/decision-records.md`](../../base/shared/decision-records.md).
+[`documentation/adr.md`](../../documentation/adr.md).
 
 | # | Decision | Status |
 |---|---|---|

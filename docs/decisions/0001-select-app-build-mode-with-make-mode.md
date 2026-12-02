@@ -36,7 +36,7 @@ defaulting to `prod`; any other value fails before a recipe runs.
 - The application never reads `MODE`.
 
 The rule itself lives in
-[`base/shared/build-and-run.md`](../../base/shared/build-and-run.md#build-and-run-modes).
+[`command/modes.md`](../../command/modes.md).
 
 ## Consequences
 

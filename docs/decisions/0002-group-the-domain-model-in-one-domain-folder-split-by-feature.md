@@ -26,7 +26,7 @@ follow the existing module-boundary rules — public interface only, no
 cycles.
 
 The rule itself lives in
-[`base/backend/architecture.md`](../../base/backend/architecture.md#domain-folder-layout).
+[`structure/backend-service.md`](../../structure/backend-service.md).
 
 ## Consequences
 

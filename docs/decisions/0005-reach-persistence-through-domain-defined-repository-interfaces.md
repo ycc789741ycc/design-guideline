@@ -44,7 +44,7 @@ persistence is inverted.
   outside persistence modules.
 
 The rule itself lives in
-[`base/backend/data-access.md`](../../base/backend/data-access.md#repositories).
+[`data/repositories.md`](../../data/repositories.md) "Repositories".
 
 ## Consequences
 
