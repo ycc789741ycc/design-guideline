@@ -42,13 +42,39 @@ When a case isn't covered, ask; don't guess.
 
 ## Set up
 
-Point your agent at [AGENTS.md](AGENTS.md) with a plain path, not an `@`-import, so it is read only
-when you work on code. In `~/.claude/CLAUDE.md`, for example:
+1. Clone this repository once, anywhere stable on your machine. It is a default for every project,
+   so it does not need to sit next to any of them:
 
-```text
-Before writing or reviewing code, read <path-to>/design-guideline/AGENTS.md, then only the
-documents its table names for the task at hand.
-```
+   ```sh
+   cd <parent-dir>       # e.g. ~/repo
+   git clone https://github.com/ycc789741ycc/design-guideline.git
+   ```
+
+   Pull it now and then to pick up rule changes; nothing else needs re-installing.
+
+2. Tell Claude Code to use it. From `<parent-dir>`, start Claude Code and paste this as is:
+
+   ```text
+   <guideline> is the absolute path of design-guideline/ in the current folder. Check that it
+   exists and contains AGENTS.md, then show me the path before writing anything.
+   Add a section "Personal design guideline" to ~/.claude/CLAUDE.md, or update it if it
+   already exists (no duplicates). Write the real path in place of <guideline>.
+   It must say:
+   - Before writing or reviewing code in any project, read <guideline>/AGENTS.md, then only
+     the documents its table names for the task at hand.
+   - Use a plain path, not an @-import, so it is read only when working on code.
+   - Precedence, nearest wins: a subdirectory's own guideline, then the project's own
+     CLAUDE.md / AGENTS.md or guideline doc, then this default. Only the rules they redefine
+     are replaced; everything else falls through to this guideline.
+   - Where a project's existing code diverges and no local guideline says so, follow the
+     project for consistency and point out the divergence rather than rewriting it.
+   - Changes to the rules themselves go to design-guideline through a PR, not into
+     ~/.claude/CLAUDE.md.
+   Show me the diff before saving.
+   ```
+
+   To check it worked, open Claude Code in any project and ask "Which guideline applies here?"
+   It should name design-guideline/AGENTS.md, after any guideline of the project's own.
 
 ## How projects use this guideline
 
