@@ -67,7 +67,7 @@ tests/
   the tier by the code it covers.
 
 The rule itself lives in
-[`base/backend/architecture.md`](../../base/backend/architecture.md#project-layout-package-by-component).
+[`structure/backend-service.md`](../../structure/backend-service.md) "Package by component".
 
 ## Consequences
 

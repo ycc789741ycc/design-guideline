@@ -14,8 +14,8 @@ layout, `tests/` mirroring `src/` directly (`tests/api/`, `tests/<product>/`),
 conflicts with an existing rule. Tests run in two tiers, and the standard
 targets select a tier by directory: `make test-unit` runs `tests/unit`, and
 `make test-integration` runs `tests/integration`
-([`base/shared/build-and-run.md`](../../base/shared/build-and-run.md),
-[`base/shared/testing-philosophy.md`](../../base/shared/testing-philosophy.md)).
+([`command/targets.md`](../../command/targets.md),
+[`testing/strategy.md`](../../testing/strategy.md)).
 A test under `tests/api/` belongs to neither target, so it would either be
 skipped silently or need a recipe that selects tests some other way.
 
@@ -65,7 +65,7 @@ tests/
   the tier by the code it covers.
 
 The rule itself lives in
-[`base/backend/architecture.md`](../../base/backend/architecture.md#project-layout-package-by-component).
+[`structure/backend-service.md`](../../structure/backend-service.md) "Package by component".
 
 ## Consequences
 
