@@ -36,7 +36,7 @@ When a case isn't covered, ask; don't guess.
 | UI | [ui/state-management.md](ui/state-management.md), [ui/accessibility.md](ui/accessibility.md), [ui/interaction-patterns.md](ui/interaction-patterns.md), [ui/examples/](ui/examples/) |
 | Operations | [operations/deployment.md](operations/deployment.md), [operations/infrastructure-as-code.md](operations/infrastructure-as-code.md), [operations/monitoring-and-alerting.md](operations/monitoring-and-alerting.md), [operations/incident-response.md](operations/incident-response.md), [operations/capacity-and-scaling.md](operations/capacity-and-scaling.md) |
 | Workflow | [workflow/branching.md](workflow/branching.md), [workflow/worktrees.md](workflow/worktrees.md), [workflow/epic-branches.md](workflow/epic-branches.md), [workflow/hotfixes.md](workflow/hotfixes.md) |
-| Documentation | [documentation/adr.md](documentation/adr.md), [documentation/subdirectory-guidelines.md](documentation/subdirectory-guidelines.md) |
+| Documentation | [documentation/docs-folder.md](documentation/docs-folder.md), [documentation/adr.md](documentation/adr.md), [documentation/subdirectory-guidelines.md](documentation/subdirectory-guidelines.md) |
 | Security | [security/baseline.md](security/baseline.md) |
 | Decisions about this guideline | [docs/decisions/](docs/decisions/) |
 

@@ -23,6 +23,7 @@ redefines are replaced ([documentation/subdirectory-guidelines.md](documentation
 | Deploy, change infrastructure, monitor, respond to an incident | [operations/](operations/) |
 | Create a branch, worktree, epic or hotfix | [workflow/](workflow/) |
 | Make a costly-to-reverse decision, or deviate from this guideline | [documentation/adr.md](documentation/adr.md), [documentation/subdirectory-guidelines.md](documentation/subdirectory-guidelines.md) |
+| Write or move project documentation: a feature, architecture, a runbook | [documentation/docs-folder.md](documentation/docs-folder.md) |
 | Look up a term | [glossary.md](glossary.md) |
 
 ## Editing this repository

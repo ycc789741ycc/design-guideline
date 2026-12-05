@@ -28,7 +28,7 @@ code, written once and then frozen.
 ### Where they live
 - **MUST** keep ADRs in `docs/decisions/` at the repository root, not `doc/adr/` or `doc/arch/`,
   because it reads as plain language rather than jargon, sits under the same `docs/` tree as
-  everything else, and is what current ADR tooling (MADR and friends) expects.
+  everything else ([docs-folder.md](docs-folder.md)), and is what current ADR tooling (MADR and friends) expects.
 - **MUST** keep a decision scoped to one service in that service's repo, so it versions with the
   code that implements it.
 - **MUST** keep a decision binding more than one repo in the guideline repo instead; once it has
@@ -115,5 +115,6 @@ Review: "This needs an ADR" is a legitimate blocking review comment.
 Record an ADR in the deviating repository (this document).
 
 ## Related
+- [docs-folder.md](docs-folder.md)
 - [subdirectory-guidelines.md](subdirectory-guidelines.md)
 - [../glossary.md](../glossary.md)
