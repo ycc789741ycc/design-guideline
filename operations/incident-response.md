@@ -18,8 +18,9 @@ keep people informed, and fix the system that made the failure possible.
 ### Runbooks
 - Any alert that has fired more than once **MUST** have a runbook: symptom → diagnostic steps →
   mitigation steps.
-- Runbooks **MUST** be version-controlled alongside the service they cover and updated whenever
-  the mitigation changes.
+- Runbooks **MUST** be version-controlled alongside the service they cover, in its
+  `docs/runbooks/` ([../documentation/docs-folder.md](../documentation/docs-folder.md)), and updated
+  whenever the mitigation changes.
 
 ### After an incident
 - Every incident above an agreed severity threshold **MUST** get a blameless postmortem: timeline,
@@ -36,3 +37,4 @@ Record an ADR in the deviating repository ([../documentation/adr.md](../document
 ## Related
 - [monitoring-and-alerting.md](monitoring-and-alerting.md): every page links to a runbook
 - [deployment.md](deployment.md) "Rollback"
+- [../documentation/docs-folder.md](../documentation/docs-folder.md): where runbooks live
