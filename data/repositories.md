@@ -10,7 +10,7 @@ How the domain reaches persistence: through a repository interface the domain de
 - The domain and use cases **MUST** reach persistence only through a repository interface defined with the domain model, never through an ORM, ODM, query builder or driver directly.
 - **MUST** wrap any operation that must be atomic in a transaction; partial writes on failure are not acceptable.
 - Migrations **MUST** be versioned, forward-only in production (no editing a migration that has already run in any shared environment), and reviewed like any other code change.
-- Migrations **MUST** run to completion before the application starts serving, via the `migrate` step that `start-app` depends on: never lazily on first request, and never from application startup code racing across replicas. See [../command/migrations.md](../command/migrations.md).
+- Migrations **MUST** run to completion before the application starts serving, via the `migrate-up` target that `start-app` depends on: never lazily on first request, and never from application startup code racing across replicas. See [../command/migrations.md](../command/migrations.md).
 - The migration runner **MUST** be a one-off container started from the application image, attached to the infra network, not a CLI installed on a developer's machine or a CI runner, so the runner, driver and schema history are identical locally, in CI and in the deploy job.
 - Because migrations land before the new code does, each one **MUST** be backward-compatible with the currently running version of the application.
 

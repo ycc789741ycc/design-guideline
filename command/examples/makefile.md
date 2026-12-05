@@ -10,7 +10,7 @@ ignores it.
 ```makefile
 .PHONY: build-infra build-app start-infra start-app stop-app stop-infra \
         test-unit test-integration test lint typecheck scan deps \
-        db-console migrate up down reset-infra
+        db-console migrate-up migrate-down logs up down reset-infra
 
 # --- mode: selects how the app is built and run --------------------------
 MODE ?= prod
@@ -43,11 +43,11 @@ build-app:                        # the mode's image, plus the test image
 start-infra:                      # start backing services, wait for health
 	$(INFRA) up -d --wait postgres redis
 
-migrate:                          # one-off container on the infra network;
+migrate-up:                       # one-off container on the infra network;
                                   # assumes infra is up
 	$(APP) run --rm --no-deps api ./bin/migrate up
 
-start-app: migrate                # migrations first, then serve
+start-app: migrate-up             # migrations first, then serve
 	$(APP) up -d --no-deps api
 
 # --- stop ----------------------------------------------------------------
@@ -56,6 +56,13 @@ stop-app:                         # whichever mode started it
 
 stop-infra:                       # stops services; volumes are preserved
 	$(INFRA) stop postgres redis
+
+# --- observe: reads only, never mode-switched, never starts anything ------
+logs:                             # app and infra; SERVICE=, FOLLOW=no, TAIL=n
+	@test -n "$$($(INFRA) ps -q $(SERVICE))" || \
+		{ echo 'nothing running: make start-infra / start-app first'; exit 1; }
+	$(INFRA) logs $(if $(filter no,$(FOLLOW)),,--follow) \
+		$(if $(TAIL),--tail $(TAIL),) $(SERVICE)
 
 # --- test: never mode-switched, never bind-mounted -----------------------
 test-unit:                        # hermetic; in a container, no network
@@ -94,4 +101,8 @@ down: stop-app stop-infra
 # --- destructive: explicit, never a dependency ---------------------------
 reset-infra:                      # DESTROYS local database and cache data
 	$(INFRA) down -v
+
+migrate-down:                     # DESTROYS what the rolled-back migrations
+                                  # added; local only. STEPS=n, default 1
+	$(APP) run --rm --no-deps api ./bin/migrate down $(or $(STEPS),1)
 ```

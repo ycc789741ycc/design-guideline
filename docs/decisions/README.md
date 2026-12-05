@@ -14,3 +14,4 @@ reasoning. Format and lifecycle:
 | [0005](0005-reach-persistence-through-domain-defined-repository-interfaces.md) | Reach persistence through repository interfaces defined with the domain model | Superseded by [0006](0006-give-every-repository-the-same-crud-shape.md) |
 | [0006](0006-give-every-repository-the-same-crud-shape.md) | Give every repository the same CRUD shape | Accepted |
 | [0007](0007-package-backend-code-by-component-with-unprefixed-private-modules.md) | Package backend code by component, with unprefixed private modules | Accepted |
+| [0008](0008-add-migrate-up-migrate-down-and-logs-to-the-make-targets.md) | Add `migrate-up`, `migrate-down` and `logs` to the required make targets | Accepted |

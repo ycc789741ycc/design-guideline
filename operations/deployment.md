@@ -38,7 +38,7 @@ environments by one automated pipeline, always able to roll back. This keeps "pa
   single, auditable pipeline.
 - The pipeline **MUST** build, test, and start the system through the standard `make` targets
   (`build-infra`, `build-app`, `start-infra`, `start-app`, `test-unit`, `test-integration`,
-  `migrate`, `lint`, `typecheck`, `scan`, and the `stop-` counterparts), not a parallel set of
+  `migrate-up`, `logs`, `lint`, `typecheck`, `scan`, and the `stop-` counterparts), not a parallel set of
   pipeline-only scripts (see [../command/targets.md](../command/targets.md)). Infra and
   application steps **MUST** stay separate, in that order.
 - Those targets run in containers, so a runner needs only a container runtime and `make`.
@@ -47,8 +47,9 @@ environments by one automated pipeline, always able to roll back. This keeps "pa
   between "passes in CI" and "passes locally" that the containerized targets exist to remove (see
   [../command/containers.md](../command/containers.md)).
 - Test stages **MUST** run against infra the pipeline started for that run, never against a shared
-  or production datastore, and **MUST NOT** invoke destructive targets (`reset-infra`, `clean`)
-  against anything they did not create.
+  or production datastore, and **MUST NOT** invoke destructive targets (`reset-infra`, `clean`,
+  `migrate-down`) against anything they did not create. A deploy **MUST NOT** run `migrate-down`
+  at all: production schema is forward-only.
 - Pending migrations **MUST** run to completion, as their own step, before any new application
   instance serves traffic. **MUST NOT** run them at first request, or as a race between replicas at
   boot (see [../command/migrations.md](../command/migrations.md)).

@@ -6,35 +6,41 @@ Every repository exposes the same `make` interface, split along two axes: **buil
 
 ## Rules
 
-### The eight targets
+### The required targets
 | Target | Responsibility |
 |---|---|
 | `build-infra` | Produce/prepare everything the backing services need: pull or build their images, render IaC, validate infra definitions. No application code. |
 | `build-app` | Produce the application artifact: compile, bundle, build the app image. No infrastructure, no running services. |
 | `start-infra` | Start the backing services (database, cache, broker, object storage, network) and wait until they are **healthy**. |
-| `start-app` | Run pending migrations, then start the application. Assumes infra is already up. |
+| `migrate-up` | Apply every pending migration. Assumes infra is already up. |
+| `migrate-down` | Roll back the most recently applied migration (`STEPS=n` for more). Local and ephemeral environments only. |
+| `start-app` | Run `migrate-up`, then start the application. Assumes infra is already up. |
 | `stop-app` | Stop the application. Leaves infra running. |
 | `stop-infra` | Stop the backing services. Preserves their data. |
 | `test-unit` | Run the tests that need nothing running: no infra, no app, no network. |
 | `test-integration` | Run the tests that cross a real boundary (DB, cache, broker, HTTP surface). Assumes infra is already up. |
+| `logs` | Show the logs of the running app and infra services (`SERVICE=api` to narrow). Starts nothing. |
 
 - **"Infra"** is the runtime our code depends on but does not itself contain: datastores, caches, brokers, object storage, and the network they share. **"App"** is our own service(s).
-- **MUST** declare all eight. Nothing outside the table is required. A repository that can't provide a target **MUST** still declare it, with a recipe that explains why it's a no-op, rather than leaving the name undefined.
-- Every recipe **MUST** drive the container runtime by default: `build-infra` pulls/builds images, `build-app` builds the app image, the `start-` and `stop-` targets manage compose services, and the test targets run inside a container (see [containers.md](containers.md)).
-- `build-app`, `start-app`, and `stop-app` take a `MODE` argument (`dev` or `prod`) that selects how the app is built and run (see [modes.md](modes.md)). No other target in the table is mode-switched.
+- **MUST** declare all eleven. Nothing outside the table is required. A repository that can't provide a target **MUST** still declare it, with a recipe that explains why it's a no-op, rather than leaving the name undefined.
+- Every recipe **MUST** drive the container runtime by default: `build-infra` pulls/builds images, `build-app` builds the app image, the `start-` and `stop-` targets manage compose services, the migrate targets run a one-off container, `logs` reads from compose, and the test targets run inside a container (see [containers.md](containers.md)).
+- `build-app`, `start-app`, and `stop-app` take a `MODE` argument (`dev` or `prod`) that selects how the app is built and run (see [modes.md](modes.md)). `migrate-up` and `migrate-down` accept it too, so they run through the same compose file set as the app they migrate. No other target in the table is mode-switched.
 
 ### Ordering
 The dependency order is fixed, and each target does only its own step:
 ```
-build-infra → build-app → start-infra → [migrate] → start-app
+build-infra → build-app → start-infra → migrate-up → start-app
 
 test-unit          (no dependencies — runs on its own)
-test-integration   (after start-infra, and after [migrate])
+test-integration   (after start-infra, and after migrate-up)
+migrate-down       (on demand only — never a dependency)
+logs               (any time — reads, never starts)
 ```
 - **MUST** shut down in reverse: `stop-app` before `stop-infra`, because stopping infra out from under a running app produces connection errors that look like application bugs.
 - `start-app` **MUST NOT** start infra, and `start-infra` **MUST NOT** start the app. Keeping them separate is what makes it possible to restart the app against a warm database, or to point it at already-running shared infra.
 - Build targets **MUST NOT** start anything. Start targets **MUST NOT** build: a start target that silently rebuilds hides how stale the artifact is.
 - Test targets **MUST NOT** build or start anything either.
+- `logs` **MUST NOT** build, start, or restart anything.
 - All targets **MUST** be idempotent: safe to re-run when already built, already running, or already stopped.
 - Aggregate convenience targets (`make up`, `make down`) **MAY** exist as thin compositions of these targets in the correct order. They **MUST NOT** become the only way to start the system, and **MUST NOT** reimplement the work themselves.
 
@@ -54,8 +60,15 @@ Nobody needs to know whether a repository uses pytest, jest, or `go test`, and C
 
 ### Destructive operations are separate and named
 - `stop-infra` **MUST NOT** delete volumes, drop databases, or discard state. Losing local data must never be the side effect of stopping something.
-- Anything destructive **MUST** get its own explicitly named target (`reset-infra`, `clean`) that states what it destroys.
+- Anything destructive **MUST** get its own explicitly named target (`reset-infra`, `clean`) that states what it destroys. `migrate-down` counts: rolling back a migration can drop columns and tables with their data (see [migrations.md](migrations.md) "The `migrate-down` target").
 - A destructive target **MUST NOT** be a dependency of a build, start, stop, or test target: a test suite that wipes the database for a clean slate takes the developer's local data with it.
+
+### Logs
+One command shows what the running system is saying, whichever service it is and whichever mode started it, so nobody has to know the compose project or container names.
+- `logs` **MUST** read through the container runtime (`docker compose logs`), covering the app and infra services together by default. Narrowing **MUST** stay a variable on the same target (`make logs SERVICE=postgres`), not a target per service.
+- It **MUST** follow the output by default; `FOLLOW=no` prints what is there and exits, which is how CI dumps the logs of a failed stage. `TAIL=n` **MAY** bound the history shown.
+- It is not mode-switched: it reads the running containers, whichever mode started the app. When nothing is running it **MUST** say so rather than start anything.
+- It covers what runs through these targets: locally and in CI. Deployed environments ship logs to the platform's aggregation instead (see [../coding/logging-and-observability.md](../coding/logging-and-observability.md)).
 
 ### Configuration
 - Targets **MUST** take configuration from `.env` (passed with `--env-file .env` or by exporting variables), never from literals in the recipe (see [../coding/configuration.md](../coding/configuration.md)).
@@ -81,7 +94,7 @@ down: stop-app stop-infra
 reset-infra:                      # DESTROYS local database and cache data
 	$(INFRA) down -v
 ```
-❌ `start-app: start-infra migrate` (start-app starting infra) · `test-unit: reset-infra` (destructive dependency) · `ports: ["8000:8000"]`.
+❌ `start-app: start-infra migrate-up` (start-app starting infra) · `test-unit: reset-infra` or `test-integration: migrate-down` (destructive dependency) · `logs-api`, `logs-postgres` (a target per service) · `ports: ["8000:8000"]`.
 
 Full Makefile: [examples/makefile.md](examples/makefile.md).
 
@@ -97,4 +110,5 @@ Record an ADR in the deviating repository ([../documentation/adr.md](../document
 - [migrations.md](migrations.md)
 - [../testing/strategy.md](../testing/strategy.md)
 - [../coding/configuration.md](../coding/configuration.md)
+- [../coding/logging-and-observability.md](../coding/logging-and-observability.md)
 - [../operations/deployment.md](../operations/deployment.md)
