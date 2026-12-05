@@ -2,7 +2,7 @@
 
 > **Applies to:** all repositories
 
-The app targets serve two jobs: a tight edit-and-reload loop on a developer's machine, and an artifact fit to run in production. One `MODE` argument on `build-app`, `start-app`, and `stop-app` chooses between them, so there is still exactly one interface, not a second set of `dev-*` targets.
+The app targets serve two jobs: a tight edit-and-reload loop on a developer's machine, and an artifact fit to run in production. One `MODE` argument on `build-app`, `start-app`, and `stop-app` (and passed through by `migrate-up` and `migrate-down`) chooses between them, so there is still exactly one interface, not a second set of `dev-*` targets.
 
 ```
 make build-app MODE=dev     make start-app MODE=dev     make stop-app MODE=dev
@@ -43,7 +43,7 @@ make build-app MODE=prod    make start-app MODE=prod    make stop-app MODE=prod
 
 ### Modes keep the target contract
 - Start still never builds: each mode runs its own tag, and `start-app` **MUST** fail if the image for the requested mode hasn't been built, rather than silently building it or falling back to the other mode's image. The compose service has no `build:` section and `pull_policy: never`.
-- Both modes **MUST** run `migrate` first, through the same compose file set, so in dev mode a migration just written in the working tree applies without a rebuild (see [migrations.md](migrations.md)).
+- Both modes **MUST** run `migrate-up` first, through the same compose file set, so in dev mode a migration just written in the working tree applies without a rebuild (see [migrations.md](migrations.md)).
 - Neither mode starts infra.
 - One mode runs at a time: both use the same compose service and ports, so `start-app` in one mode replaces the other. `stop-app` **MUST** stop the app whichever mode started it; it accepts `MODE` so it addresses the same compose file set, and stays a no-op when nothing is running.
 
