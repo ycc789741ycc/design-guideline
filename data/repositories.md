@@ -52,7 +52,7 @@ bookstore/orders/
 ├── __init__.py                       # public API (+ factory taking infra handles)
 ├── order.py                          # domain concept: Order and its rules
 ├── repositories.py                   # repository interfaces + filters (OrderFilter) — domain types only
-├── cancel_order.py                   # use case — depends on the interface
+├── order_service.py                  # use cases on Order — depend on the interface
 └── sqlalchemy_order_repository.py    # implementation — ORM ↔ domain mapping
 ```
 ```python
