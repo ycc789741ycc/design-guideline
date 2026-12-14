@@ -9,22 +9,24 @@ every file, so a reader, a search and an import rule in `make lint` all see the 
 
 ### Python
 - **MUST** use absolute imports for every package import, written from the top-level package
-  (`from bookstore.orders.order import Order`).
+  (`from orders.entities import Order`).
 - **MUST NOT** use relative imports (`from . import order`, `from .order import Order`,
   `from ..customers import Customer`), not even inside a package's own `__init__.py`.
 - The rule holds in tests too: a test imports the code it covers by its absolute path.
 
 ## Examples
 ```python
-# bookstore/orders/__init__.py
-✅ from bookstore.orders.order import Order, OrderStatus
-✅ from bookstore.orders.order_service import execute_cancel_order
-❌ from .order import Order, OrderStatus
-❌ from . import order_service
+# src/orders/__init__.py
+✅ from orders.order_service import execute_cancel_order
+✅ from orders.schemas import CancelOrderInput
+❌ from .order_service import execute_cancel_order
+❌ from . import schemas
 
-# bookstore/orders/order_service.py
-✅ from bookstore.customers import Customer
-❌ from ..customers import Customer
+# src/orders/order_service.py
+✅ from orders.entities import Order, OrderStatus
+✅ from customers import get_customer
+❌ from .entities import Order, OrderStatus
+❌ from ..customers import get_customer
 ```
 
 ## How it's checked

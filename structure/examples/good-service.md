@@ -6,7 +6,7 @@ repository interfaces (see [../../data/repositories.md](../../data/repositories.
 error handling (see [../../coding/error-handling.md](../../coding/error-handling.md)).
 
 ```typescript
-// src/bookstore/orders/order.ts — private; no framework/DB dependency
+// src/orders/entities/order.ts — private; no framework/DB dependency
 export class Order {
   constructor(private items: OrderItem[]) {}
 
@@ -15,7 +15,7 @@ export class Order {
   }
 }
 
-// src/bookstore/orders/repositories.ts — private; every repository
+// src/orders/repositories.ts — private; every repository
 // interface + its filter, defined with the domain model, domain types only
 export interface OrderRepository {
   create(order: Order): Promise<Order>;
@@ -34,7 +34,13 @@ export class OrderFilter {
   } = {}) {}
 }
 
-// src/bookstore/orders/order-service.ts — private; the use cases acting on an
+// src/orders/schemas.ts — private module; the use-case DTOs the public API
+// takes and returns, so Order itself never leaves the component
+export type OrderSummary = { id: string; status: OrderStatus; total: string };
+export const toOrderSummary = (o: Order): OrderSummary =>
+  ({ id: o.id, status: o.status, total: o.getTotal().toString() });
+
+// src/orders/order-service.ts — private; the use cases acting on an
 // Order. Orchestration only; depends on the interface, never on the ORM
 type OrderDeps = { orders: OrderRepository; payments: PaymentGateway };
 
@@ -56,11 +62,13 @@ export async function executeCancelOrder(
   return Result.ok();
 }
 
-export async function getOrderHistory(deps: OrderDeps, customerId: CustomerId): Promise<Order[]> {
-  return deps.orders.getList(new OrderFilter({ customerId }));
+export async function getOrderHistory(
+  deps: OrderDeps, customerId: CustomerId,
+): Promise<OrderSummary[]> {
+  return (await deps.orders.getList(new OrderFilter({ customerId }))).map(toOrderSummary);
 }
 
-// src/bookstore/orders/postgres-order-repository.ts — private; the only
+// src/orders/persistence/postgres-order-repository.ts — private; the only
 // file that knows the ORM. Maps rows ↔ domain; ORM types never leave it.
 export class PostgresOrderRepository implements OrderRepository {
   constructor(private db: Kysely<Database>) {}
@@ -99,9 +107,10 @@ export class PostgresOrderRepository implements OrderRepository {
   }
 }
 
-// src/bookstore/orders/index.ts — the component's public API: use cases,
-// their error types, and a factory that takes infrastructure handles
+// src/orders/index.ts — the component's public API: use cases, their
+// DTOs and error types, and a factory that takes infrastructure handles
 export type { CancelOrderError } from "./order-service";
+export type { OrderSummary } from "./schemas";
 export function createOrders(deps: { db: Kysely<Database>; payments: PaymentGateway }) {
   const ctx = { orders: new PostgresOrderRepository(deps.db), payments: deps.payments };
   return {
@@ -115,7 +124,7 @@ const orders = createOrders({ db: createDb(config.databaseUrl), payments });
 app.use(orderRoutes(orders));
 
 // src/api/routes/orders.ts — delivery mechanism: maps to HTTP, no business logic
-import type { createOrders } from "../../bookstore/orders"; // entry point only
+import type { createOrders } from "../../orders"; // entry point only
 
 export const orderRoutes = ({ executeCancelOrder }: ReturnType<typeof createOrders>) =>
   Router().post("/orders/:id/cancel", async (req, res) => {
@@ -144,7 +153,8 @@ Why this is good:
   `markCancelled` hiding which is which.
 - The composition root (`api/main.ts`) supplies the database handle; the
   component's factory picks the implementation, so it stays private.
-- The route imports only the `orders` component's entry point; `Order` and
-  the repository stay private, so they can change without touching `api/`.
+- The route imports only the `orders` component's entry point, and the use
+  cases return `OrderSummary` DTOs, so `Order` and the repository stay
+  private and can change without touching `api/`.
 - Errors are typed and mapped to stable HTTP responses at the boundary, per
   the shared error-handling contract — no raw exceptions leaking out.

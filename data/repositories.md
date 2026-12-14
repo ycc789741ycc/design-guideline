@@ -15,7 +15,7 @@ How the domain reaches persistence: through a repository interface the domain de
 - Because migrations land before the new code does, each one **MUST** be backward-compatible with the currently running version of the application.
 
 ### The interface
-- **The interface MUST be defined with the domain model.** Each aggregate root (`Order`) has a repository interface (`OrderRepository`). Every one of them lives in the domain's `repositories.py` (`repositories.ts`), beside the concept modules ([../structure/backend-service.md](../structure/backend-service.md) "Modules in the domain"). It is a `typing.Protocol` (or ABC) in Python, an `interface` in TypeScript.
+- **The interface MUST be defined with the domain model.** Each aggregate root (`Order`) has a repository interface (`OrderRepository`). Every one of them lives in the component's `repositories.py` (`repositories.ts`), beside `entities/` ([../structure/backend-service.md](../structure/backend-service.md) "Inside a component"). It is a `typing.Protocol` (or ABC) in Python, an `interface` in TypeScript.
 - **It MUST speak only domain types.** Parameters and return values are entities, value objects and primitives, never ORM models, ODM documents, sessions, cursors, query builders or driver types.
 - **Every repository MUST have the same six methods**: `create`, `get`, `get_list`, `get_count`, `update`, `delete` (camelCase in TypeScript: `getList`, `getCount`, `pageSize`). See the example below.
   - `create` returns the stored entity with its id and timestamps assigned. `get` returns `None` when nothing matches. `update` and `delete` report a missing entity as a typed not-found error (`BookNotFoundError`), per [../coding/error-handling.md](../coding/error-handling.md).
@@ -30,12 +30,12 @@ How the domain reaches persistence: through a repository interface the domain de
 - **Domain and use cases MUST depend on the interface only.** They never import the ORM/ODM, the driver or a concrete repository.
 
 ### The implementation
-- **It MUST live in the component's persistence code**, named after its technology (`SqlAlchemyOrderRepository`, `MongoOrderRepository`). It is the only code that imports the ORM/ODM, and it maps records to domain models and back: ORM models and documents never leave it. Like the rest of the component, it is private.
+- **It MUST live in the component's `persistence/`**, named after its technology (`SqlAlchemyOrderRepository`, `MongoOrderRepository`). It is the only code that imports the ORM/ODM, and it maps records to domain models and back: ORM models and documents never leave it. Like the rest of the component, it is private.
 - **It MUST name its interface explicitly.** Every class that implements an interface the domain declares (a repository, a unit of work, a port like `PaymentGateway`) lists that interface as a base class (`implements` in TypeScript), and so does every in-memory fake in the tests. Structural conformance alone is not enough, even though a `typing.Protocol` would accept it:
   - Nominal inheritance is what editors follow. "Go to implementations" and the type hierarchy both walk the base-class list; when a class only matches structurally, a reader can't get from the interface to the code that runs.
   - The type checker checks conformance where the class is defined, not only where an instance is passed in. A drifted signature is reported as an incompatible override on the method itself, and a missing member makes the class abstract, so constructing it fails.
 - **MUST** list the interface **last** among the bases, because a Protocol's stub methods (`...`) are real functions that return `None`: listed before a base that holds the actual implementation, the interface shadows that base in the method resolution order.
-- **The composition root wires it.** The component's entry point exposes a factory that takes infrastructure handles (a session factory, a client) and builds the implementation; `api/main.py` calls that factory. Code other than that factory **MUST NOT** construct a repository.
+- **The composition root wires it.** The component's entry point exposes a factory that takes infrastructure handles (a session factory, a client) and builds the implementation; each composition root (`api/main.py`, `worker/main.py`) calls that factory. Code other than that factory **MUST NOT** construct a repository.
 
 ### Tests and enforcement
 - Domain and use-case tests **MUST** pass an in-memory fake of the interface and run in `make test-unit`; the concrete repository is tested against the real datastore in `make test-integration` (see [../testing/strategy.md](../testing/strategy.md)).
@@ -48,12 +48,13 @@ How the domain reaches persistence: through a repository interface the domain de
 
 ## Examples
 ```
-bookstore/orders/
-├── __init__.py                       # public API (+ factory taking infra handles)
-├── order.py                          # domain concept: Order and its rules
-├── repositories.py                   # repository interfaces + filters (OrderFilter) — domain types only
-├── order_service.py                  # use cases on Order — depend on the interface
-└── sqlalchemy_order_repository.py    # implementation — ORM ↔ domain mapping
+src/orders/
+├── __init__.py                           # public API (+ factory taking infra handles)
+├── entities/order.py                     # domain concept: Order and its rules
+├── repositories.py                       # repository interfaces + filters (OrderFilter) — domain types only
+├── order_service.py                      # use cases on Order — depend on the interface
+└── persistence/
+    └── sqlalchemy_order_repository.py    # implementation — ORM ↔ domain mapping
 ```
 ```python
 class BookRepository(Protocol):
@@ -78,7 +79,7 @@ class FakeBookRepository(FakeRepository[Book, BookFilter], BookRepository): ...
 Full example: [../structure/examples/good-service.md](../structure/examples/good-service.md).
 
 ## How it's checked
-- `make lint`: an import rule forbids ORM/ODM and driver imports outside persistence modules (e.g. an import-linter contract, or `no-restricted-imports` scoped by file pattern).
+- `make lint`: an import rule forbids ORM/ODM and driver imports outside a component's `persistence/` (e.g. an import-linter contract, or `no-restricted-imports` scoped by file pattern).
 - The type checker reports a drifted or missing interface member on the implementing class.
 - `make test-unit` (fakes) and `make test-integration` (real datastore).
 - Review, including the PR justification for any extra repository method.

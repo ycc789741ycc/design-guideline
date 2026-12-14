@@ -50,7 +50,7 @@ router.post("/orders", async (req, res) => {
 ```typescript
 // ❌ Bad — the route imports the orders component's private repository
 // src/api/routes/orders.ts
-import { OrderRepository } from "../../bookstore/orders/order-repository";
+import { OrderRepository } from "../../orders/repositories";
 
 router.get("/orders/:id", async (req, res) => {
   res.json(await orderRepository.get(req.params.id));
@@ -60,7 +60,7 @@ router.get("/orders/:id", async (req, res) => {
 ```typescript
 // ✅ Good — only the component's entry point is imported
 // src/api/routes/orders.ts
-import { getOrder } from "../../bookstore/orders";
+import { getOrder } from "../../orders";
 
 router.get("/orders/:id", async (req, res) => {
   const result = await getOrder(req.params.id);
