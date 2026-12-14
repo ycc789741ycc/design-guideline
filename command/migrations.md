@@ -58,4 +58,5 @@ Record an ADR in the deviating repository ([../documentation/adr.md](../document
 - [containers.md](containers.md)
 - [modes.md](modes.md)
 - [../data/repositories.md](../data/repositories.md)
+- [../structure/backend-service.md](../structure/backend-service.md) "Outside `src/`": where migrations live, one component's tables each
 - [../operations/deployment.md](../operations/deployment.md)

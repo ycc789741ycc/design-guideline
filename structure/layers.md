@@ -7,10 +7,10 @@ Which way dependencies point inside a backend service, how domain and use-case f
 ## Rules
 
 ### Layers
-Dependencies point inward only: from the delivery mechanism into the application, and within a component toward the domain. The domain sits at the center and depends on nothing; persistence depends on the domain by implementing the repository interfaces it declares.
+Dependencies point inward only: from the delivery mechanisms into the components, and within a component toward the domain. The domain sits at the center and depends on nothing; persistence depends on the domain by implementing the repository interfaces it declares.
 ```
-delivery mechanism (api/: routes, schemas, auth,       ← outside the application
-                    main.py composition root)
+delivery mechanisms (api/, worker/: routes, jobs,     ← outside the components
+                     schemas, main.py composition roots)
         │  public API only
         ▼
 use cases (orchestration)                          ┐
@@ -24,8 +24,8 @@ data access (ORM/ODM repositories, mapping)        ┘
 - **Domain logic MUST NOT** depend on frameworks, databases or HTTP; it **SHOULD** be testable in complete isolation.
 - **Use cases** orchestrate domain logic to fulfil one action and **MUST NOT** contain business rules themselves. They **MUST** reach persistence only through repository interfaces.
 - **Data access MUST** be the only code that knows about SQL/ORM/ODM/DB specifics. It implements the domain's repository interfaces, naming each as an explicit base class rather than conforming only by shape, maps records to domain models, and is private to its component: swapping databases should not require touching domain logic or any other component. Rules: [../data/repositories.md](../data/repositories.md).
-- The composition root (`api/main.py`) supplies infrastructure handles to each component's factory, which builds the concrete repositories; domain and use cases **MUST NOT** construct them.
-- These layers are kept inside a component by convention, review and the import rules in `make lint`, not by separate top-level folders.
+- Each composition root (`api/main.py`, `worker/main.py`) supplies infrastructure handles to each component's factory, which builds the concrete repositories; domain and use cases **MUST NOT** construct them.
+- These layers are kept inside a component by its fixed modules (`entities/`, `<entity>_service.py`, `persistence/`; see [backend-service.md](backend-service.md) "Inside a component"), review and the import rules in `make lint`, not by separate top-level folders.
 
 ### Use cases / application services
 - **MUST** make each use case do one thing and name it after its action. **MUST NOT** route several actions through one entry point that switches on an argument (`OrderService.handleAction(type)`).
@@ -59,7 +59,7 @@ camelCase in TypeScript (`getTotal`, `updateStatus`, `createRefund`).
 - A component is the module. Its public interface is its package entry point; internal details **MUST NOT** be reachable from outside it.
 - Cross-component calls and delivery-to-component calls **MUST** go through the public interface only: never reach into another component's internals because it's "just easier".
 - **MUST NOT** have circular dependencies between components. If two components need each other, extract the shared concept into a third component both depend on.
-- **MUST** enforce the boundaries mechanically in `make lint`, not only in review: e.g. import-linter contracts in Python (`bookstore` may not import the web framework; a `forbidden` contract per component bans `bookstore.orders.*` from `api` and every other component, with `allow_indirect_imports`), or `no-restricted-imports` in TypeScript (no import of `bookstore/*/*` except `index`).
+- **MUST** enforce the boundaries mechanically in `make lint`, not only in review: e.g. import-linter contracts in Python (no component may import the web framework or the job queue; a `forbidden` contract per component bans `orders.*` below the entry point from `api`, `worker`, `scripts` and every other component, with `allow_indirect_imports`), or `no-restricted-imports` in TypeScript (no import past a component's `index`).
 
 ## Examples
 ```python
@@ -71,7 +71,7 @@ camelCase in TypeScript (`getTotal`, `updateStatus`, `createRefund`).
 ❌ order.calculate_total()
 ❌ OrderService.handleAction(type)              # one entry point switching on the action
 ❌ orders/cancel_order.py, orders/get_order_history.py   # one file per use case
-❌ from bookstore.orders.order import Order     # reaches past the orders entry point
+❌ from orders.entities.order import Order      # reaches past the orders entry point
 ```
 Worked code: [examples/good-service.md](examples/good-service.md); what to avoid: [examples/backend-anti-patterns.md](examples/backend-anti-patterns.md).
 

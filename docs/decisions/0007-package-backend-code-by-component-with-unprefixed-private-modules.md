@@ -1,6 +1,6 @@
 # 0007. Package backend code by component, with unprefixed private modules
 
-- **Status:** Accepted
+- **Status:** Superseded by [0012](0012-lay-out-components-at-the-src-root-with-a-fixed-module-set.md)
 - **Date:** 2026-09-28
 - **Deciders:** Design guideline maintainers
 - **Supersedes:** [0004](0004-package-backend-code-by-component-with-tests-split-by-tier.md)
