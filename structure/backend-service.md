@@ -47,7 +47,7 @@ A component's domain code is its `domain/` subpackage if it has one, otherwise t
 
 ### Granularity
 - **Atomic**: a single-responsibility function, validator or utility.
-- **Composite**: a service or use case built from atomic pieces.
+- **Composite**: a use case built from atomic pieces; a component's use cases are grouped into one service module per entity ([layers.md](layers.md) "Use cases").
 - **Component**: a subdomain / business capability behind one public API (e.g. `orders`, `billing`).
 - **System/service**: an independently deployable unit.
 
@@ -71,7 +71,9 @@ backend/
 │       ├── __init__.py
 │       ├── orders/
 │       │   ├── __init__.py       # public API — the only module others import
-│       │   └── ...               # private modules, plain names (order.py)
+│       │   ├── order.py          # private modules, plain names
+│       │   ├── order_service.py  # the use cases acting on an Order
+│       │   └── ...
 │       └── customers/
 └── tests/
     ├── unit/                     # make test-unit

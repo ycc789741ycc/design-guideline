@@ -40,7 +40,7 @@ router.post("/orders", async (req, res) => {
 ```typescript
 // ✅ Good — discount rule lives in the domain, controller just orchestrates
 router.post("/orders", async (req, res) => {
-  const result = await createOrder.execute(req.body);
+  const result = await createOrder(req.body);   // a use case in order-service.ts
   res.json(result);
 });
 ```
@@ -60,10 +60,10 @@ router.get("/orders/:id", async (req, res) => {
 ```typescript
 // ✅ Good — only the component's entry point is imported
 // src/api/routes/orders.ts
-import { GetOrder } from "../../bookstore/orders";
+import { getOrder } from "../../bookstore/orders";
 
 router.get("/orders/:id", async (req, res) => {
-  const result = await getOrder.execute(req.params.id);
+  const result = await getOrder(req.params.id);
   if (result.isErr()) return res.status(toHttpStatus(result.error)).json({ error: result.error.toResponse() });
   return res.json(result.value);
 });
@@ -76,14 +76,12 @@ router.get("/orders/:id", async (req, res) => {
 // ORM rows, so the domain is coupled to the table layout
 import { db } from "../../infra/db";
 
-export class CancelOrder {
-  async execute(orderId: string) {
-    const row = await db.selectFrom("orders").selectAll()
-      .where("id", "=", orderId).executeTakeFirst();
-    if (row?.status !== "paid") return;   // a domain rule on a DB row
-    await db.updateTable("orders").set({ status: "cancelled" })
-      .where("id", "=", orderId).execute();
-  }
+export async function executeCancelOrder(orderId: string) {
+  const row = await db.selectFrom("orders").selectAll()
+    .where("id", "=", orderId).executeTakeFirst();
+  if (row?.status !== "paid") return;   // a domain rule on a DB row
+  await db.updateTable("orders").set({ status: "cancelled" })
+    .where("id", "=", orderId).execute();
 }
 ```
 
@@ -99,17 +97,17 @@ export interface OrderRepository {
   delete(id: OrderId): Promise<Result<void, OrderNotFoundError>>;
 }
 
-export class CancelOrder {
-  constructor(private orders: OrderRepository) {}
-
-  async execute(orderId: OrderId): Promise<Result<void, CancelOrderError>> {
-    const order = await this.orders.get(orderId);
-    if (!order) return Result.err(new OrderNotFoundError(orderId));
-    const cancelled = order.updateStatus(OrderStatus.Cancelled);   // the rule lives on the entity
-    if (cancelled.isErr()) return cancelled;
-    const updated = await this.orders.update(order);
-    return updated.isErr() ? updated : Result.ok();
-  }
+// order-service.ts
+export async function executeCancelOrder(
+  orders: OrderRepository,
+  orderId: OrderId,
+): Promise<Result<void, CancelOrderError>> {
+  const order = await orders.get(orderId);
+  if (!order) return Result.err(new OrderNotFoundError(orderId));
+  const cancelled = order.updateStatus(OrderStatus.Cancelled);   // the rule lives on the entity
+  if (cancelled.isErr()) return cancelled;
+  const updated = await orders.update(order);
+  return updated.isErr() ? updated : Result.ok();
 }
 ```
 
@@ -157,10 +155,9 @@ export interface PaymentGateway {
   refund(paymentId: PaymentId): Promise<void>;
 }
 
-export class CartService {
-  async getCart(customerId: CustomerId): Promise<Cart> { ... }  // creates one when missing
-  async process(cartId: CartId): Promise<void> { ... }          // checks out and charges
-}
+// cart-service.ts
+export async function getCart(customerId: CustomerId): Promise<Cart> { ... }  // creates one when missing
+export async function process(cartId: CartId): Promise<void> { ... }          // checks out and charges
 ```
 
 ```typescript
@@ -175,12 +172,9 @@ export interface PaymentGateway {
   createRefund(paymentId: PaymentId): Promise<Result<RefundId, RefundError>>;
 }
 
-export class GetCart {                                        // read-only use case
-  get(customerId: CustomerId): Promise<Cart | null> { ... }
-}
-export class CheckOutCart {                                   // state-changing use case
-  execute(cartId: CartId): Promise<Result<OrderId, CheckOutError>> { ... }
-}
+// cart-service.ts — the use cases acting on a Cart
+export async function getCart(customerId: CustomerId): Promise<Cart | null> { ... }        // read-only
+export async function executeCheckOut(cartId: CartId): Promise<Result<OrderId, CheckOutError>> { ... }
 ```
 
 ## N+1 queries
