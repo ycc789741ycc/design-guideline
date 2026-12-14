@@ -14,7 +14,7 @@ redefines are replaced ([documentation/subdirectory-guidelines.md](documentation
 | Make any change | [coding/principles.md](coding/principles.md), [security/baseline.md](security/baseline.md) |
 | Add or change an API endpoint | [api/rest-style.md](api/rest-style.md), [api/payload.md](api/payload.md), [api/versioning.md](api/versioning.md) |
 | Call another service, or make an operation retry-safe | [api/inter-service.md](api/inter-service.md) |
-| Name something, handle an error, read config, log, add a dependency | [coding/](coding/) |
+| Name something, write an import, handle an error, read config, log, add a dependency | [coding/](coding/) |
 | Add a module, folder or file | [structure/](structure/) |
 | Write a repository, a query or a schema change | [data/](data/) |
 | Build, run, test or migrate; add or change a make target, Dockerfile or compose file | [command/](command/) |
