@@ -20,7 +20,7 @@ src/
 - **A component** is a subfolder of the application, one per subdomain or business capability (`orders/`, `customers/`), named in kebab-case (or snake_case where the language requires it for package names). It owns its domain model, use cases and data access.
 - **A component's public API is its package entry point**: `__init__.py` in Python, `index.ts` in TypeScript. What it imports and lists in `__all__` (or re-exports from `index.ts`) is public; every other module in the component is private.
 - Private modules **MUST** keep plain names (`order.py`, not `_order.py`), because the entry point already draws the line and a prefix would only mark it twice.
-- Code outside the component (another component or the delivery mechanism) **MUST NOT** import anything but the entry point; `make lint` enforces it.
+- Code outside the component (another component or the delivery mechanism) **MUST NOT** import anything but the entry point; `make lint` enforces it. Every import is absolute ([../coding/imports.md](../coding/imports.md)).
 - **MUST NOT** have a catch-all package (`common/`, `shared/`, `utils/`). A concept several components use, such as a value object like `Money`, becomes its own component (`bookstore/money/`) that the others depend on.
 - **MUST NOT** have loose modules in the application package besides its `__init__.py`; business code belongs to a component.
 - A large component **MAY** split into subpackages (`orders/domain/`, `orders/persistence/`); they are private like any other module and stay behind the same entry point.

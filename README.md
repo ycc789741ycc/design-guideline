@@ -28,7 +28,7 @@ When a case isn't covered, ask; don't guess.
 |---|---|
 | Terms | [glossary.md](glossary.md) |
 | API contract | [api/rest-style.md](api/rest-style.md), [api/payload.md](api/payload.md), [api/versioning.md](api/versioning.md), [api/inter-service.md](api/inter-service.md) |
-| Coding | [coding/principles.md](coding/principles.md), [coding/naming.md](coding/naming.md), [coding/error-handling.md](coding/error-handling.md), [coding/configuration.md](coding/configuration.md), [coding/configuration-delivery.md](coding/configuration-delivery.md), [coding/logging-and-observability.md](coding/logging-and-observability.md), [coding/dependencies.md](coding/dependencies.md) |
+| Coding | [coding/principles.md](coding/principles.md), [coding/naming.md](coding/naming.md), [coding/imports.md](coding/imports.md), [coding/error-handling.md](coding/error-handling.md), [coding/configuration.md](coding/configuration.md), [coding/configuration-delivery.md](coding/configuration-delivery.md), [coding/logging-and-observability.md](coding/logging-and-observability.md), [coding/dependencies.md](coding/dependencies.md) |
 | Folder structure | [structure/backend-service.md](structure/backend-service.md), [structure/layers.md](structure/layers.md), [structure/frontend.md](structure/frontend.md), [structure/examples/](structure/examples/) |
 | Data | [data/repositories.md](data/repositories.md), [data/schema-and-caching.md](data/schema-and-caching.md) |
 | Command contract | [command/targets.md](command/targets.md), [command/containers.md](command/containers.md), [command/modes.md](command/modes.md), [command/migrations.md](command/migrations.md), [command/examples/](command/examples/) |
