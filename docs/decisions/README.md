@@ -19,4 +19,4 @@ reasoning. Format and lifecycle:
 | [0010](0010-group-use-cases-into-one-service-module-per-entity.md) | Group use cases into one service module per entity | Accepted |
 | [0011](0011-use-only-absolute-imports-in-python.md) | Use only absolute imports in Python | Accepted |
 | [0012](0012-lay-out-components-at-the-src-root-with-a-fixed-module-set.md) | Lay out components at the `src/` root, with a fixed module set | Accepted |
-| [0013](0013-point-diagram-arrows-in-the-direction-of-the-request.md) | Point diagram arrows in the direction of the request | Accepted |
+| [0013](0013-give-each-diagram-kind-one-arrow-direction.md) | Give each diagram kind one arrow direction | Accepted |
